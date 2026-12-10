@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เข้าสู่ระบบลูกค้า · SLIDE 24</title>
+<style>
+:root{--navy:#0f2d52;--navy2:#123a63;--lime:#c6f000;--ink:#1b2a3d;--sub:#5c6b82;--card:#ffffff;--err:#c0392b;--ok:#1a8a5f;--line:#e3e8f0}
+@media (prefers-color-scheme:dark){:root{--card:#101f32;--ink:#f1f5fb;--sub:#9fb0c7;--line:#223349}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--navy),var(--navy2) 55%,#0b2440);font-family:'Mitr','Noto Sans Thai','Thonburi',sans-serif;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.card{background:var(--card);border-radius:22px;max-width:390px;width:100%;padding:30px 26px 26px;box-shadow:0 24px 60px #00000040}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#eaf6ff;color:var(--navy);font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;margin-bottom:14px}
+h1{font-size:20px;color:var(--ink);margin:0 0 6px}
+p.lead{color:var(--sub);font-size:13px;line-height:1.6;margin:0 0 20px}
+label{display:block;font-size:12.5px;color:var(--ink);font-weight:700;margin:14px 0 6px}
+input[type=tel],input[type=text]{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;font-family:inherit;background:transparent;color:var(--ink);letter-spacing:.5px}
+input:focus{outline:2px solid var(--navy);outline-offset:1px}
+input#code{text-align:center;font-size:22px;letter-spacing:8px;font-weight:700}
+button{width:100%;margin-top:20px;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:13px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button.linklike{background:none;color:var(--navy);text-decoration:underline;padding:6px;font-weight:600;font-size:12.5px;margin-top:10px}
+.msg{margin-top:14px;font-size:13px;border-radius:11px;padding:11px 13px;display:none;line-height:1.6}
+.msg.err{display:block;background:#fdecec;color:var(--err)}
+.msg.ok{display:block;background:#e7f8f0;color:var(--ok)}
+.step{display:none}
+.step.active{display:block}
+.phonepreview{font-size:12.5px;color:var(--sub);margin-bottom:4px}
+.phonepreview b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="badge">🐾 SLIDE 24</span>
+
+  <div class="step active" id="step1">
+    <h1>เข้าสู่ระบบลูกค้า</h1>
+    <p class="lead">ไม่ต้องสมัครสมาชิก ใช้เพียงเบอร์โทรศัพท์ เราจะส่งรหัส OTP ไปยืนยันตัวตน</p>
+    <label for="phone">เบอร์โทรศัพท์</label>
+    <input type="tel" id="phone" inputmode="numeric" placeholder="0812345678" maxlength="10" autocomplete="tel">
+    <button type="button" id="reqBtn">ขอรหัส OTP</button>
+    <div class="msg" id="msg1"></div>
+    <div style="text-align:center;margin-top:14px"><a href="/" style="color:var(--sub);font-size:12px;text-decoration:none">← กลับหน้าแรก</a></div>
+  </div>
+
+  <div class="step" id="step2">
+    <h1>ยืนยันรหัส OTP</h1>
+    <p class="phonepreview">ส่งรหัสไปที่เบอร์ <b id="phoneShown"></b></p>
+    <label for="code">รหัส OTP (6 หลัก)</label>
+    <input type="text" id="code" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code">
+    <button type="button" id="verifyBtn">ยืนยันและเข้าสู่ระบบ</button>
+    <button type="button" class="linklike" id="backBtn">เปลี่ยนเบอร์โทร / ขอรหัสใหม่</button>
+    <div class="msg" id="msg2"></div>
+  </div>
+</div>
+
+<script>
+const step1=document.getElementById('step1'), step2=document.getElementById('step2');
+const phoneInput=document.getElementById('phone'), codeInput=document.getElementById('code');
+const reqBtn=document.getElementById('reqBtn'), verifyBtn=document.getElementById('verifyBtn'), backBtn=document.getElementById('backBtn');
+const msg1=document.getElementById('msg1'), msg2=document.getElementById('msg2');
+const showMsg=(el,text,ok)=>{el.textContent=text;el.className='msg '+(ok?'ok':'err')};
+
+reqBtn.addEventListener('click', async ()=>{
+  const phone=phoneInput.value.trim();
+  if(!/^0\d{9}$/.test(phone)){showMsg(msg1,'กรุณากรอกเบอร์โทร 10 หลัก ขึ้นต้นด้วย 0',false);return}
+  reqBtn.disabled=true; reqBtn.textContent='กำลังส่งรหัส...';
+  try{
+    const r=await fetch('/api/customers/otp/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'ขอรหัสไม่สำเร็จ');
+    document.getElementById('phoneShown').textContent=phone;
+    step1.classList.remove('active'); step2.classList.add('active');
+    codeInput.focus();
+  }catch(err){ showMsg(msg1, err.message, false); }
+  finally{ reqBtn.disabled=false; reqBtn.textContent='ขอรหัส OTP'; }
+});
+
+verifyBtn.addEventListener('click', async ()=>{
+  const phone=phoneInput.value.trim(), code=codeInput.value.trim();
+  if(!/^\d{6}$/.test(code)){showMsg(msg2,'กรุณากรอกรหัส OTP ให้ครบ 6 หลัก',false);return}
+  verifyBtn.disabled=true; verifyBtn.textContent='กำลังตรวจสอบ...';
+  try{
+    const r=await fetch('/api/customers/otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,code})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'ยืนยันไม่สำเร็จ');
+    sessionStorage.setItem('s24_customer_token', d.token);
+    showMsg(msg2,'เข้าสู่ระบบสำเร็จ กำลังพาไปหน้าหลัก...',true);
+    setTimeout(()=>{ location.href='/customer'; }, 700);
+  }catch(err){ showMsg(msg2, err.message, false); }
+  finally{ verifyBtn.disabled=false; verifyBtn.textContent='ยืนยันและเข้าสู่ระบบ'; }
+});
+
+backBtn.addEventListener('click', ()=>{
+  step2.classList.remove('active'); step1.classList.add('active');
+  msg2.className='msg'; codeInput.value='';
+});
+</script>
+</body>
+</html>

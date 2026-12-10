@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLIDE 24 · ขนส่งทั่วไทย</title>
+<style>
+:root{--navy:#0f2d52;--navy2:#123a63;--lime:#c6f000;--ink:#1b2a3d;--sub:#5c6b82;--bg:#eef2f8;--card:#ffffff;--line:#e3e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1726;--card:#101f32;--ink:#f1f5fb;--sub:#9fb0c7;--line:#223349}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);font-family:'Mitr','Noto Sans Thai','Thonburi',sans-serif;color:var(--ink)}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2) 65%,#0b2440);color:#fff;padding:46px 20px 56px;text-align:center}
+header .logo{font-size:15px;font-weight:700;letter-spacing:.5px;opacity:.85;margin-bottom:10px}
+header h1{font-size:26px;margin:0 0 8px}
+header p{margin:0;font-size:13.5px;opacity:.85;max-width:380px;margin:0 auto}
+main{max-width:920px;margin:-30px auto 50px;padding:0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.role{background:var(--card);border-radius:20px;padding:22px 20px;box-shadow:0 14px 34px #0000001a;display:flex;flex-direction:column;gap:12px}
+.role .icon{font-size:26px}
+.role h2{font-size:16.5px;margin:0}
+.role p{font-size:12.5px;color:var(--sub);line-height:1.6;margin:0;flex-grow:1}
+.role .links{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.role a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;font-size:13px;font-weight:700;padding:10px 14px;border-radius:12px}
+.role a.main{background:var(--navy);color:#fff}
+.role a.alt{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+footer{text-align:center;font-size:11.5px;color:var(--sub);padding:0 16px 30px}
+footer a{color:var(--navy);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🐾 SLIDE 24 PARTNER NETWORK</div>
+  <h1>แพลตฟอร์มขนส่งทั่วไทย</h1>
+  <p>เลือกบทบาทของคุณเพื่อเข้าใช้งาน — ลูกค้า / รถร่วม (คนขับ) / ผู้ดูแลระบบ</p>
+</header>
+<main>
+  <div class="grid">
+
+    <div class="role">
+      <div class="icon">🧑‍💼</div>
+      <h2>ลูกค้า</h2>
+      <p>ไม่ต้องสมัครสมาชิก ใช้แค่เบอร์โทรศัพท์ รับ OTP แล้วจองรถขนส่งได้ทันที</p>
+      <div class="links">
+        <a class="main" href="/customer">เปิดหน้าลูกค้า →</a>
+        <a class="alt" href="/customer/login">เข้าสู่ระบบด้วยเบอร์โทร (OTP)</a>
+      </div>
+    </div>
+
+    <div class="role">
+      <div class="icon">🚚</div>
+      <h2>รถร่วม (คนขับ)</h2>
+      <p>สมัครด้วยอีเมลและรหัสผ่าน ส่งเอกสารยืนยันตัวตน แล้วรอแอดมินตรวจสอบและอนุมัติ</p>
+      <div class="links">
+        <a class="main" href="/driver">เปิดหน้ารถร่วม →</a>
+      </div>
+    </div>
+
+    <div class="role">
+      <div class="icon">🛡️</div>
+      <h2>ผู้ดูแลระบบ (แอดมิน)</h2>
+      <p>เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน หรือขอสิทธิ์แอดมินใหม่ (ต้องรอแอดมินท่านอื่นอนุมัติก่อน)</p>
+      <div class="links">
+        <a class="main" href="/admin/console">เข้าสู่ระบบแอดมิน →</a>
+        <a class="alt" href="/admin/register">ขอสิทธิ์แอดมินใหม่</a>
+        <a class="alt" href="/admin">ดูหน้าภาพรวมผู้ดูแลระบบ</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+<footer>SLIDE 24 Partner Network · <a href="/">slide24.local</a></footer>
+</body>
+</html>

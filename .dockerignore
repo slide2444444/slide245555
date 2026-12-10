@@ -1,0 +1,5 @@
+.git
+*.db*
+.env
+node_modules
+server.log

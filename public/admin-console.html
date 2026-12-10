@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ศูนย์ควบคุมแอดมิน · SLIDE 24</title>
+<style>
+:root{--navy:#0f2d52;--navy2:#123a63;--lime:#c6f000;--ink:#1b2a3d;--sub:#5c6b82;--bg:#eef2f8;--card:#ffffff;--err:#c0392b;--ok:#1a8a5f;--warn:#b07a1a;--line:#e3e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1726;--card:#101f32;--ink:#f1f5fb;--sub:#9fb0c7;--line:#223349}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);font-family:'Mitr','Noto Sans Thai','Thonburi',sans-serif;color:var(--ink)}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between}
+header b{font-size:16px}
+header button{background:#ffffff22;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+
+/* login card */
+.loginwrap{display:flex;align-items:center;justify-content:center;min-height:80vh}
+.card{background:var(--card);border-radius:20px;max-width:380px;width:100%;padding:28px 24px;box-shadow:0 18px 44px #00000030}
+.card h1{font-size:18px;margin:0 0 16px}
+label{display:block;font-size:12.5px;font-weight:700;margin:12px 0 6px}
+input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:transparent;color:var(--ink)}
+button.primary{width:100%;margin-top:18px;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.msg{margin-top:12px;font-size:12.5px;border-radius:10px;padding:9px 11px;display:none;line-height:1.6}
+.msg.err{display:block;background:#fdecec;color:var(--err)}
+.msg.ok{display:block;background:#e7f8f0;color:var(--ok)}
+
+section.panel{background:var(--card);border-radius:16px;padding:16px 16px 6px;margin-bottom:18px;box-shadow:0 4px 18px #0000000f}
+section.panel h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.count{background:var(--navy);color:#fff;font-size:11px;border-radius:999px;padding:2px 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:11px 0}
+.row:first-of-type{border-top:0}
+.who{font-size:13.5px;font-weight:700}
+.sub{font-size:11.5px;color:var(--sub);margin-top:2px}
+.status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.status.pending{background:#fff3d6;color:var(--warn)}
+.status.approved{background:#e7f8f0;color:var(--ok)}
+.status.rejected{background:#fdecec;color:var(--err)}
+.actions{display:flex;gap:6px}
+.actions button{border:0;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-no{background:var(--err);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--line)!important;color:var(--sub)}
+.empty{color:var(--sub);font-size:12.5px;padding:14px 0}
+.nid-val{font-family:monospace;font-size:12px;color:var(--navy)}
+</style>
+</head>
+<body>
+
+<div class="loginwrap" id="loginwrap">
+  <div class="card">
+    <h1>🛡 เข้าสู่ระบบแอดมิน</h1>
+    <form id="loginForm">
+      <label for="email">อีเมล</label>
+      <input type="email" id="email" autocomplete="username" required>
+      <label for="password">รหัสผ่าน</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button class="primary" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+    <div style="text-align:center;margin-top:16px;font-size:12px">
+      <a href="/admin/register" style="color:var(--navy);font-weight:700;text-decoration:none">ยังไม่มีสิทธิ์แอดมิน? ขอสิทธิ์ใหม่</a>
+      &nbsp;·&nbsp;
+      <a href="/" style="color:var(--sub);text-decoration:none">กลับหน้าแรก</a>
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <b>🛡 ศูนย์ควบคุมแอดมิน · SLIDE 24</b>
+    <div style="display:flex;gap:8px">
+      <a href="/" style="background:#ffffff22;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:7px 14px;font-size:12px;text-decoration:none">หน้าแรก</a>
+      <button id="logoutBtn">ออกจากระบบ</button>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>คำขอสิทธิ์แอดมินใหม่ <span class="count" id="adminPendingCount">0</span></h2>
+      <div id="adminList"><div class="empty">กำลังโหลด...</div></div>
+    </section>
+    <section class="panel">
+      <h2>คำขอสมัครรถร่วม (คนขับ) <span class="count" id="partnerPendingCount">0</span></h2>
+      <div id="partnerList"><div class="empty">กำลังโหลด...</div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+let TOKEN = sessionStorage.getItem('s24_admin_token') || '';
+
+const loginwrap=document.getElementById('loginwrap'), app=document.getElementById('app');
+const loginForm=document.getElementById('loginForm'), loginBtn=document.getElementById('loginBtn'), loginMsg=document.getElementById('loginMsg');
+
+function showApp(){ loginwrap.style.display='none'; app.style.display='block'; loadAdmins(); loadPartners(); }
+function showLogin(){ loginwrap.style.display='flex'; app.style.display='none'; }
+
+if(TOKEN) showApp(); else showLogin();
+
+loginForm.addEventListener('submit', async e=>{
+  e.preventDefault();
+  loginMsg.className='msg';
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  loginBtn.disabled=true; loginBtn.textContent='กำลังเข้าสู่ระบบ...';
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'เข้าสู่ระบบไม่สำเร็จ');
+    if(d.role!=='admin') throw new Error('บัญชีนี้ไม่มีสิทธิ์แอดมิน');
+    TOKEN=d.token; sessionStorage.setItem('s24_admin_token',TOKEN);
+    showApp();
+  }catch(err){ loginMsg.textContent=err.message; loginMsg.className='msg err'; }
+  finally{ loginBtn.disabled=false; loginBtn.textContent='เข้าสู่ระบบ'; }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  TOKEN=''; sessionStorage.removeItem('s24_admin_token'); showLogin();
+});
+
+async function api(path, opts={}){
+  const r = await fetch(path, {...opts, headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN, ...(opts.headers||{})}});
+  if(r.status===401){ TOKEN=''; sessionStorage.removeItem('s24_admin_token'); showLogin(); throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่'); }
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'เกิดข้อผิดพลาด');
+  return d;
+}
+
+const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusTH = {pending:'รออนุมัติ', approved:'อนุมัติแล้ว', rejected:'ถูกปฏิเสธ'};
+
+async function loadAdmins(){
+  const list=document.getElementById('adminList');
+  try{
+    const d = await api('/api/admin/admins');
+    const pending = d.admins.filter(a=>a.admin_status==='pending');
+    document.getElementById('adminPendingCount').textContent = pending.length;
+    if(!d.admins.length){ list.innerHTML='<div class="empty">ยังไม่มีบัญชีแอดมิน</div>'; return; }
+    list.innerHTML = d.admins.map(a => `
+      <div class="row" data-id="${a.id}">
+        <div>
+          <div class="who">${esc(a.email)}</div>
+          <div class="sub">สมัครเมื่อ ${new Date(a.created).toLocaleString('th-TH')}</div>
+        </div>
+        <div class="actions">
+          <span class="status ${a.admin_status}">${statusTH[a.admin_status]||a.admin_status}</span>
+          ${a.admin_status==='pending' ? `<button class="btn-ok" data-act="approve">อนุมัติ</button><button class="btn-no" data-act="reject">ปฏิเสธ</button>` : ''}
+        </div>
+      </div>`).join('');
+    list.querySelectorAll('button[data-act]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const id = btn.closest('.row').dataset.id, act = btn.dataset.act;
+        btn.disabled = true;
+        try{ await api(`/api/admin/admins/${id}/${act}`, {method:'POST'}); await loadAdmins(); }
+        catch(err){ alert(err.message); btn.disabled=false; }
+      });
+    });
+  }catch(err){ list.innerHTML = `<div class="empty">โหลดไม่สำเร็จ: ${esc(err.message)}</div>`; }
+}
+
+async function loadPartners(){
+  const list=document.getElementById('partnerList');
+  try{
+    const d = await api('/api/admin/partners');
+    const pending = d.partners.filter(p=>p.status==='pending');
+    document.getElementById('partnerPendingCount').textContent = pending.length;
+    if(!d.partners.length){ list.innerHTML='<div class="empty">ยังไม่มีผู้สมัคร</div>'; return; }
+    list.innerHTML = d.partners.map(p => `
+      <div class="row" data-id="${p.id}">
+        <div>
+          <div class="who">${p.name||'(ไม่ระบุชื่อ)'} · ${p.province||''}</div>
+          <div class="sub">${p.truck||''} ${p.plate?('· ทะเบียน '+p.plate):''} · บัตร ${p.nid_masked||'-'}</div>
+        </div>
+        <div class="actions">
+          <span class="status ${p.status}">${statusTH[p.status]||p.status}</span>
+          <button class="btn-ghost" data-act="nid">ดูเลขบัตร</button>
+          ${p.status==='pending' ? `<button class="btn-ok" data-act="approve">อนุมัติ</button><button class="btn-no" data-act="reject">ปฏิเสธ</button>` : ''}
+        </div>
+      </div>`).join('');
+    list.querySelectorAll('button[data-act]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const row = btn.closest('.row'), id = row.dataset.id, act = btn.dataset.act;
+        btn.disabled = true;
+        try{
+          if(act==='nid'){
+            const d2 = await api(`/api/admin/partners/${id}/nid`);
+            alert('เลขบัตรประชาชน: ' + d2.nid);
+            btn.disabled=false;
+          }else{
+            await api(`/api/admin/partners/${id}/${act}`, {method:'POST'});
+            await loadPartners();
+          }
+        }catch(err){ alert(err.message); btn.disabled=false; }
+      });
+    });
+  }catch(err){ list.innerHTML = `<div class="empty">โหลดไม่สำเร็จ: ${esc(err.message)}</div>`; }
+}
+</script>
+</body>
+</html>

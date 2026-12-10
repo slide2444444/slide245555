@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ขอสิทธิ์แอดมิน · SLIDE 24</title>
+<style>
+:root{--navy:#0f2d52;--navy2:#123a63;--ink:#1b2a3d;--sub:#5c6b82;--card:#ffffff;--err:#c0392b;--ok:#1a8a5f;--line:#e3e8f0}
+@media (prefers-color-scheme:dark){:root{--card:#101f32;--ink:#f1f5fb;--sub:#9fb0c7;--line:#223349}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--navy),var(--navy2) 55%,#0b2440);font-family:'Mitr','Noto Sans Thai','Thonburi',sans-serif;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.card{background:var(--card);border-radius:22px;max-width:420px;width:100%;padding:30px 26px 26px;box-shadow:0 24px 60px #00000040}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#fff3d6;color:#8a5a00;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;margin-bottom:14px}
+h1{font-size:20px;color:var(--ink);margin:0 0 6px}
+p.lead{color:var(--sub);font-size:13px;line-height:1.6;margin:0 0 20px}
+.notice{background:#fff8e9;border:1px solid #f5e0af;color:#8b621b;font-size:12px;line-height:1.7;border-radius:12px;padding:11px 13px;margin-bottom:18px}
+label{display:block;font-size:12.5px;color:var(--ink);font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;font-size:14px;font-family:inherit;background:transparent;color:var(--ink)}
+input:focus{outline:2px solid var(--navy);outline-offset:1px}
+.consent{display:flex;gap:9px;align-items:flex-start;margin-top:18px;font-size:12px;color:var(--sub);line-height:1.6}
+.consent input{margin-top:3px}
+button{width:100%;margin-top:20px;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:13px;font-size:14.5px;font-weight:700;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.msg{margin-top:14px;font-size:13px;border-radius:11px;padding:11px 13px;display:none;line-height:1.6}
+.msg.err{display:block;background:#fdecec;color:var(--err)}
+.msg.ok{display:block;background:#e7f8f0;color:var(--ok)}
+.foot{margin-top:18px;text-align:center;font-size:12.5px;color:var(--sub)}
+.foot a{color:var(--navy);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="badge">🛡 ขอสิทธิ์แอดมิน</span>
+  <h1>สมัครเป็นผู้ดูแลระบบ</h1>
+  <p class="lead">สำหรับผู้ที่ต้องการสิทธิ์แอดมินของ SLIDE 24</p>
+  <div class="notice">ℹ️ คำขอของคุณจะถูกส่งไปรออนุมัติจากผู้ดูแลระบบที่มีสิทธิ์อยู่แล้ว จะยังเข้าสู่ระบบไม่ได้จนกว่าจะได้รับอนุมัติ</div>
+
+  <form id="f" novalidate>
+    <label for="name">ชื่อ-นามสกุล</label>
+    <input type="text" id="name" autocomplete="name" required>
+
+    <label for="email">อีเมลที่ใช้เข้าระบบ</label>
+    <input type="email" id="email" autocomplete="email" required>
+
+    <label for="password">รหัสผ่าน (อย่างน้อย 8 ตัว)</label>
+    <input type="password" id="password" autocomplete="new-password" minlength="8" required>
+
+    <label class="consent"><input type="checkbox" id="consent" required>
+      ข้าพเจ้าเข้าใจว่าคำขอนี้ต้องผ่านการอนุมัติจากผู้ดูแลระบบก่อนจึงจะใช้งานได้ และยินยอมให้เก็บข้อมูลเพื่อการนี้
+    </label>
+
+    <button type="submit" id="btn">ส่งคำขอสิทธิ์แอดมิน</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <div class="foot">เป็นแอดมินอยู่แล้ว? <a href="/admin/console">เข้าสู่ระบบ</a></div>
+  <div class="foot"><a href="/">← กลับหน้าแรก</a></div>
+</div>
+
+<script>
+const f=document.getElementById('f'),btn=document.getElementById('btn'),msg=document.getElementById('msg');
+const showMsg=(text,ok)=>{msg.textContent=text;msg.className='msg '+(ok?'ok':'err')};
+f.addEventListener('submit', async e=>{
+  e.preventDefault();
+  msg.className='msg';
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const consent=document.getElementById('consent').checked;
+  if(password.length<8){showMsg('รหัสผ่านต้องมีอย่างน้อย 8 ตัว',false);return}
+  if(!consent){showMsg('กรุณายืนยันการยินยอมก่อนส่งคำขอ',false);return}
+  btn.disabled=true;btn.textContent='กำลังส่งคำขอ...';
+  try{
+    const r=await fetch('/api/admin/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password,consent})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'ส่งคำขอไม่สำเร็จ');
+    showMsg(d.message||'ส่งคำขอแล้ว กรุณารอการอนุมัติ',true);
+    f.reset();
+  }catch(err){
+    showMsg(err.message,false);
+  }finally{
+    btn.disabled=false;btn.textContent='ส่งคำขอสิทธิ์แอดมิน';
+  }
+});
+</script>
+</body>
+</html>
